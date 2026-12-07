@@ -1,0 +1,84 @@
+{
+  "name": "fb-poster-mcp",
+  "version": "1.0.0",
+  "description": "Local MCP server + Real Chrome Extension for posting to Facebook Profile, Groups (by URL), and Marketplace with built-in Secret Guard.",
+  "type": "module",
+  "bin": {
+    "fb-poster-mcp": "mcp-server/dist/index.js"
+  },
+  "main": "mcp-server/dist/index.js",
+  "scripts": {
+    "build": "tsc -p mcp-server/tsconfig.json",
+    "dev": "tsc -p mcp-server/tsconfig.json --watch",
+    "start": "node mcp-server/dist/index.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p mcp-server/tsconfig.json --noEmit",
+    "lint": "eslint mcp-server/src/",
+    "format": "prettier --write 'mcp-server/src/**/*.ts' 'tests/**/*.ts'",
+    "setup:cursor": "node agent-config/setup.mjs cursor",
+    "setup:claude": "node agent-config/setup.mjs claude",
+    "context:lint": "ai-context-kit lint",
+    "context:measure": "ai-context-kit measure"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "agentic-browser",
+    "browser",
+    "browser-automation",
+    "browser-control",
+    "browser-use",
+    "chrome",
+    "chrome-extension",
+    "logged-in-browser",
+    "sso",
+    "web-automation",
+    "real-browser",
+    "live-browser",
+    "model-context-protocol",
+    "ai-agent",
+    "ai-coding",
+    "cursor",
+    "claude",
+    "windsurf",
+    "playwright-alternative",
+    "chrome-devtools-mcp-alternative"
+  ],
+  "author": "Ofer Shapira",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ofershap/real-browser-mcp.git"
+  },
+  "homepage": "https://github.com/ofershap/real-browser-mcp",
+  "bugs": {
+    "url": "https://github.com/ofershap/real-browser-mcp/issues"
+  },
+  "files": [
+    "mcp-server/dist/",
+    "extension/",
+    "agent-config/",
+    "LICENSE",
+    "README.md",
+    "plugin.json",
+    "mcp.json",
+    "skills",
+    "llms.txt"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.31.0",
+    "ws": "^8.22.0",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.4",
+    "@types/ws": "^8.18.2",
+    "ai-context-kit": "^0.1.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.3"
+  }
+}
