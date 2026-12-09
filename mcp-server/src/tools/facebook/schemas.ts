@@ -61,7 +61,7 @@ export const fbPostProfileInputSchema = z.object({
     .min(1, 'Post content cannot be empty')
     .max(60000)
     .describe(
-      'Text body of the Facebook post. Must NEVER contain API keys, tokens, cookies, passwords, or account credentials (automatically blocked by Secret Guard).',
+      'Exact text body of the Facebook post. Preserve the user\'s original wording and line breaks (\\n) verbatim. Must NEVER contain API keys, tokens, cookies, passwords, or account credentials (automatically blocked by Secret Guard).',
     ),
   image_paths: imagePathsSchema,
   auto_submit: z
@@ -95,7 +95,7 @@ export const fbPostGroupInputSchema = z.object({
     .min(1, 'Post content cannot be empty')
     .max(60000)
     .describe(
-      'Text body to publish in the group. Must NEVER contain API keys, tokens, cookies, passwords, or account credentials.',
+      'Exact text body to publish in the group. Preserve the user\'s original wording and line breaks (\\n) verbatim. Must NEVER contain API keys, tokens, cookies, passwords, or account credentials.',
     ),
   image_paths: imagePathsSchema,
   first_comment: z
@@ -149,7 +149,7 @@ export const fbPostGroupsBatchInputSchema = z.object({
     .min(1, 'Post content cannot be empty')
     .max(60000)
     .describe(
-      'Text body to publish across the groups. Must NEVER contain API keys, tokens, cookies, passwords, or account credentials.',
+      'Exact text body to publish across the groups. Preserve the user\'s original wording and line breaks (\\n) verbatim. Must NEVER contain API keys, tokens, cookies, passwords, or account credentials.',
     ),
   image_paths: imagePathsSchema,
   delay_min_sec: z

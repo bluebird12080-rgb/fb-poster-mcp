@@ -256,28 +256,63 @@ async function executeComposerPost(tabId, { content, images, firstComment, autoS
       const { dialog, editor } = found;
       await humanPause(400, 800);
 
-      // Step 3: Enter text into Facebook Lexical editor
+      // Step 3: Enter text into Facebook Lexical editor preserving exact line breaks
+      editor.click();
       editor.focus();
-      await wait(200);
-      const lines = cfg.content.split('\n');
-      for (let i = 0; i < lines.length; i++) {
-        if (lines[i].length > 0) {
-          document.execCommand('insertText', false, lines[i]);
-        }
-        if (i < lines.length - 1) {
-          document.execCommand('insertLineBreak', false);
-        }
-        await wait(40 + Math.random() * 60);
+      const sel = window.getSelection();
+      if (sel && (!sel.anchorNode || !editor.contains(sel.anchorNode))) {
+        const range = document.createRange();
+        range.selectNodeContents(editor);
+        range.collapse(false);
+        sel.removeAllRanges();
+        sel.addRange(range);
       }
-      editor.dispatchEvent(
-        new InputEvent('input', {
-          bubbles: true,
-          cancelable: true,
-          inputType: 'insertText',
-          data: ' ',
-        }),
-      );
-      editor.dispatchEvent(new Event('change', { bubbles: true }));
+      await wait(200);
+
+      const normalizedContent = cfg.content.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+
+      // Primary method: synthetic paste (ClipboardEvent) with text/plain.
+      // Facebook's Lexical editor handles PASTE_COMMAND natively and preserves
+      // all single/multiple line breaks and characters verbatim.
+      const pasteDt = new DataTransfer();
+      pasteDt.setData('text/plain', normalizedContent);
+      const pasteEvent = new ClipboardEvent('paste', {
+        bubbles: true,
+        cancelable: true,
+        clipboardData: pasteDt,
+      });
+      editor.dispatchEvent(pasteEvent);
+      await wait(250);
+
+      // Fallback if Lexical ignored synthetic paste: insert line-by-line with
+      // insertParagraph (Chromium does not support execCommand('insertLineBreak')).
+      const editorTextAfterPaste = (editor.innerText || editor.textContent || '')
+        .replace(/\u200B/g, '')
+        .trim();
+      if (editorTextAfterPaste.length === 0) {
+        const lines = normalizedContent.split('\n');
+        for (let i = 0; i < lines.length; i++) {
+          if (lines[i].length > 0) {
+            document.execCommand('insertText', false, lines[i]);
+          }
+          if (i < lines.length - 1) {
+            const beforeBreakCount = editor.querySelectorAll('p, br, div').length;
+            document.execCommand('insertParagraph', false);
+            const afterBreakCount = editor.querySelectorAll('p, br, div').length;
+            if (afterBreakCount <= beforeBreakCount) {
+              editor.dispatchEvent(
+                new InputEvent('beforeinput', {
+                  bubbles: true,
+                  cancelable: true,
+                  inputType: 'insertParagraph',
+                }),
+              );
+            }
+          }
+          await wait(40 + Math.random() * 60);
+        }
+        editor.dispatchEvent(new Event('change', { bubbles: true }));
+      }
 
       // Step 4: Attach images if provided
       let imagesAttached = 0;

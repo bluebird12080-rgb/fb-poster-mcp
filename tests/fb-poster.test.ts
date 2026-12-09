@@ -93,6 +93,31 @@ describe('Facebook MCP Tools Guardrails', () => {
     callTool: vi.fn(),
   } as unknown as ExtensionBridge;
 
+  it('forwards multiline caption with line breaks verbatim in fb_post_profile', async () => {
+    const captureBridge = {
+      isConnected: () => true,
+      waitForConnection: vi.fn(),
+      callTool: vi.fn().mockResolvedValue({
+        status: 'draft_ready',
+        target_url: 'https://www.facebook.com/me',
+        images_attached: 0,
+      }),
+    } as unknown as ExtensionBridge;
+
+    const caption = 'gtx 660 2gd5 - 660k/1\nbảo hành 30 ngày lỗi đổi';
+    const result = await fbPostProfileTool.handler(captureBridge, {
+      content: caption,
+    });
+
+    expect(result.isError).toBeFalsy();
+    expect(captureBridge.callTool).toHaveBeenCalledWith(
+      'fb_post_profile',
+      expect.objectContaining({
+        content: caption,
+      }),
+    );
+  });
+
   it('blocks fb_post_profile BEFORE calling Chrome bridge when text contains secret', async () => {
     const result = await fbPostProfileTool.handler(mockBridge, {
       content: 'Bán hàng test tk: admin@test.com mk: 12345678',
